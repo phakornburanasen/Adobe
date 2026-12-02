@@ -342,7 +342,12 @@ export default function ReportFileManager({
       if (!res.ok) throw new Error(data?.error || 'บันทึกข้อมูลไม่สำเร็จ')
 
       closeModal()
-      await reloadItems()
+      try {
+        await reloadItems()
+      } catch (reloadError) {
+        showToast(`บันทึกสำเร็จ แต่โหลดรายการใหม่ไม่สำเร็จ: ${reloadError.message}`, 'error')
+        return
+      }
       showToast(editingItem ? 'อัปเดตรายการเรียบร้อยแล้ว' : 'เพิ่มรายการเรียบร้อยแล้ว')
     } catch (err) {
       showToast(err.message || 'บันทึกข้อมูลไม่สำเร็จ', 'error')

@@ -173,7 +173,7 @@ export default function Reports({ navigate, user, onLogout }) {
 
   const exportExcel = () => {
   window.location.href =
-    "http://10.0.32.71:8000/api/ReportAdobe/api/export/licenses";
+    "http://10.0.32.71:8000/api/Reports/api/export/licenses";
 };
 
 
