@@ -77,6 +77,8 @@ html, body { overflow-x: hidden; }
 .modal {
   width: 100%;
   max-width: 760px;
+  max-height: min(90svh, 860px);
+  overflow: auto;
   background: #fff;
   border-radius: 14px;
   box-shadow: 0 20px 60px rgba(0,0,0,0.35);
@@ -294,7 +296,7 @@ a:focus-visible {
 }
 
 @media (max-width: 640px) {
-  .modal { max-width: 96vw; }
+  .modal { max-width: 96vw; max-height: 92svh; }
   .grid-2 { grid-template-columns: 1fr; }
   .grid-span-2 { grid-column: auto; }
 }
@@ -318,12 +320,14 @@ a:focus-visible {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  min-width: 0;
 }
 
 .brand-section {
   display: flex;
   align-items: center;
   gap: 1rem;
+  min-width: 0;
 }
 
 .logo {
@@ -345,12 +349,17 @@ a:focus-visible {
   margin: 0;
   font-size: 1.8rem;
   font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .user-section {
   display: flex;
   align-items: center;
   gap: 2rem;
+  flex-shrink: 0;
 }
 
 .time-info {
@@ -450,6 +459,7 @@ a:focus-visible {
   max-width: 1200px;
   margin: 0 auto;
   padding: 3rem 2rem;
+  min-width: 0;
 }
 
 /* When using the two-column layout with sidebar, let main content use full grid width */
@@ -467,14 +477,18 @@ a:focus-visible {
 /* Page layout with sidebar */
 .layout {
   display: grid;
-  grid-template-columns: 260px 1fr;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
   align-items: stretch; /* let columns match height so sidebar reaches footer */
   gap: 0;
   flex: 1 1 auto; /* fill remaining height so footer sits at bottom */
   width: 100%;
 }
 .layout.collapsed {
-  grid-template-columns: 72px 1fr;
+  grid-template-columns: minmax(0, 72px) minmax(0, 1fr);
+}
+
+.layout > * {
+  min-width: 0;
 }
 
 .sidebar {
@@ -489,6 +503,7 @@ a:focus-visible {
   padding: 1rem 0.75rem 0; /* remove bottom padding so it meets footer */
   transition: width 0.2s ease, transform 0.2s ease;
   z-index: 80; /* below header/footer, above backdrop */
+  min-width: 0;
 }
 .sidebar.collapsed { padding: 0.75rem 0.5rem; }
 .sidebar-header {
@@ -524,13 +539,14 @@ a:focus-visible {
 }
 
 @media (max-width: 1024px) {
-  .layout { grid-template-columns: 1fr; }
+  .layout,
+  .layout.collapsed { grid-template-columns: minmax(0, 1fr); }
   /* Off-canvas behavior on tablets/mobiles */
   .sidebar { 
     position: fixed; 
     left: 0; 
-    top: 72px; 
-    height: calc(100vh - 72px); 
+    top: var(--app-header-height, 72px); 
+    height: calc(100dvh - var(--app-header-height, 72px)); 
     width: 260px; 
     transform: translateX(0);
     border-right: 1px solid rgba(0,0,0,0.06); 
@@ -549,6 +565,45 @@ a:focus-visible {
 @media (max-width: 480px) {
   .layout > .main-content { padding: 1.25rem 0.75rem; }
   .header-content, .footer-content { padding: 0 1rem; }
+}
+
+/* Responsive application shell: keep the header compact so the off-canvas
+   sidebar and its backdrop always start below the actual header. */
+@media (max-width: 768px) {
+  :root { --app-header-height: 64px; }
+  .header { padding: 0.65rem 0; }
+  .header-content { padding: 0 0.75rem; gap: 0.5rem; }
+  .brand-section { gap: 0.55rem; flex: 1 1 auto; }
+  .brand-section .logo { width: 40px; height: 40px; border-radius: 10px; font-size: 1rem; }
+  .brand-section h1 { font-size: clamp(0.95rem, 4vw, 1.25rem); }
+  .user-section { gap: 0.5rem; }
+  .user-info { gap: 0.5rem; }
+  .user-avatar { width: 36px; height: 36px; font-size: 1rem; }
+  .user-details { max-width: min(28vw, 150px); }
+  .username { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .time-info { display: none; }
+  .sidebar-backdrop { inset: var(--app-header-height, 64px) 0 0; }
+  .layout > .main-content { padding-top: 1.25rem; }
+  .content-header > div { min-width: 0; }
+  .header-actions { width: 100%; }
+  .header-actions .search { flex: 1 1 180px; min-width: 0; }
+  .header-actions .search input { min-width: 0; width: 100%; }
+}
+
+@media (max-width: 480px) {
+  .header-content { padding: 0 0.6rem; }
+  .user-details { display: none; }
+  .layout > .main-content { padding: 1rem 0.65rem; }
+  .license-stats { grid-template-columns: 1fr; gap: 0.65rem; }
+  .license-toolbar { padding: 0.65rem; }
+  .license-toolbar .left,
+  .license-toolbar .right { width: 100%; }
+  .license-toolbar .select,
+  .license-toolbar .btn { flex: 1 1 0; min-width: 0; }
+  .modal-header { padding: 0.75rem; }
+  .modal-body { padding: 0.75rem; }
+  .modal-actions { flex-direction: column-reverse; padding: 0.65rem 0.75rem 0.75rem; }
+  .modal-actions .btn { width: 100%; justify-content: center; }
 }
 
 /* Sidebar toggle button in header */
@@ -730,6 +785,7 @@ a:focus-visible {
 }
 .license-table table {
   width: 100%;
+  min-width: 720px;
   border-collapse: collapse;
   table-layout: fixed; /* prevent columns from shifting based on content */
 }
